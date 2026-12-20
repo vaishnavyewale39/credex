@@ -11,6 +11,8 @@ export interface StoredWorkloadState {
   lines: WorkloadLine[];
   inferredByLineId: Record<string, Partial<InferredFlags>>;
   intakeMeta: { confidence: number; notes?: string } | null;
+  /** Set when the user clicks Calculate to confirm their workload for /results. */
+  confirmedAt?: string | null;
 }
 
 const storedSchema = z.object({
@@ -24,6 +26,7 @@ const storedSchema = z.object({
       notes: z.string().optional(),
     })
     .nullable(),
+  confirmedAt: z.string().nullable().optional(),
 });
 
 export function loadWorkloadState(): StoredWorkloadState | null {

@@ -42,6 +42,7 @@ import {
 } from "@/lib/data/tiers";
 import type { WorkloadLine } from "@/lib/schemas/workload";
 
+export const ENGINE_VERSION = "1.0.0";
 export const COMMITTED_CAPACITY_DISCOUNT = 0.2;
 export const ALREADY_EFFICIENT_THRESHOLD_CENTS = 5_000; // $50.00 / month
 export const HIGH_SAVINGS_THRESHOLD_CENTS = 100_000; // $1,000.00 / month
