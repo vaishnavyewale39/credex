@@ -34,3 +34,18 @@
 - Writing engine tests immediately caught two overly optimistic assumptions in our test fixtures (that `gpt-6.3-astra` wouldn't downgrade to `claude-opus-5-5` at Tier 1, and that `deepseek-flash` wouldn't downgrade to `openai/gpt-oss-120b` at Tier 2 for summarisation).
 **Stuck on:** No live `GEMINI_API_KEY` was configured in this workspace, so `/api/intake` was verified with mocked upstream responses rather than live Gemini calls.
 **Tomorrow:** Day 3 — build the real results page with visual lever charts, side-by-side top-3 model comparison, and honest low (`alreadyEfficient`) and high (`highSavingsFlag`) savings messaging.
+
+## Day 3 — 2026-12-20
+**Hours worked:** <ME TO FILL>
+**Shipped today:**
+- **Part 0 clean-up & verification:** Resolved batch+caching stacking TODOs for OpenAI, Mistral, and Groq Qwen 3.8 27B from official docs (checked 2026-12-20); documented Google Gemini's 2027-01-12 1.25× write fee & temporary batch exemption; attached concrete Artificial Analysis / Vals SWE-bench / Arena / provider doc sources to `MODEL_TIERS.md`. Added `normalizeIntakeOutput` (`src/lib/intake/normalize.ts`), 13 tricky fixtures (`tests/fixtures/intakeInputs.ts`), `npm run intake:smoke` (`scripts/intake-smoke.mjs`), and verified zero secret hits across working tree and git history.
+- **Part 1 results page (`/results`):** Added PII-free `Report` type (`src/lib/report/types.ts`) and pure view-model helpers (`src/lib/report/viewModel.ts`), headline metrics with `tabular-nums` + `Intl.NumberFormat` + reduced-motion-safe count-up, per-line breakdown cards, expandable "How we calculated this" panel reading constants directly from the engine/data modules, honest low/neutral/high callouts (at `$50` and `$1,000` boundaries), responsive keyboard-accessible top-3 model comparison, and an accessible Okabe-Ito 2D SVG lever chart + data table. Added 6 unit tests in `tests/resultsViewModel.test.ts`.
+- **Part 2 Three.js visuals:** Added lazy-loaded (`next/dynamic`, `ssr: false`), `dpr={[1, 1.5]}`, `frameloop="demand"`, `IntersectionObserver`-paused 3D components (`HeroTokenCubes`, `LeverChart3D`, `SavingsMeter3D`) with static fallbacks for `prefers-reduced-motion` and missing WebGL.
+**Assumptions made:**
+- `HeroTokenCubes` and `SavingsMeter3D` use demand-driven 16–20fps intervals only while visible in viewport and motion is allowed; `LeverChart3D` renders on demand via `OrbitControls`.
+- Inline SVG was chosen over a third-party 2D charting library so the primary `/results` route has zero extra chart-library bundle overhead.
+**Learned:**
+- Keeping `normalizeIntakeOutput` separate from strict Zod validation lets us clamp minor numeric drift and map unknown models (with `inferred` flags forced `true`) while still rejecting invalid non-positive token counts.
+- TypeScript's control-flow narrowing catches redundant union checks (`m.batch === "none" || !m.batch.stacksWithCaching`) cleanly.
+**Stuck on:** Still no live `npm run intake:smoke` run in this session (left for the user with their own `.env.local` key); Lighthouse CLI was not run in this environment (bundle sizes measured via `next build`).
+**Tomorrow:** Day 4 — lead capture (email, optional company/role/spend band), Supabase storage, Resend email, rate limiting on the lead form, public report URLs with email/company stripped, dynamic 2D JSX OG image, and Twitter/X card tags.

@@ -40,3 +40,14 @@ The `/api/intake` route uses:
 - Hard request timeout (`INTAKE_TIMEOUT_MS`, default 10,000 ms)
 
 > **Important limitation:** Both the per-IP rate limiter and the daily call counter are **in-memory** for Day 2. They do **not** persist across serverless cold starts or multiple instances and must move to a persistent store (e.g., Redis / Upstash / Supabase) before public production launch.
+
+## Results page data flow (Day 3)
+
+1. The user confirms their workload on `/` (`WorkloadOptimizer`), which validates with `workloadListSchema`, stamps `confirmedAt`, writes to versioned `localStorage` (`meterline:workload:v1`), and navigates to `/results`.
+2. `/results` (`ResultsView`) hydrates from `localStorage`, runs `buildReport(lines, confirmedAt)` in `src/lib/report/viewModel.ts` (calling `optimizeWorkload` deterministically), and produces a PII-free `Report` (`version`, `engineVersion`, `pricesCheckedAt`, `createdAt`, `inputLines`, `output`).
+3. Clicking **Edit workload** navigates back to `/` where `WorkloadOptimizer` restores all saved inputs and inferred flags.
+
+## Chart and 3D library choices
+
+- **2D lever chart (`LeverChart2D.tsx`):** Implemented as **zero-dependency inline SVG** + an accessible HTML `<table>` using an Okabe-Ito colour-blind-safe palette. Avoiding an external 2D charting library keeps the primary `/results` bundle small and guarantees exact numeric alignment with `buildLeverChartData`.
+- **3D visuals (`three`, `@react-three/fiber`, `@react-three/drei`):** Used strictly for decorative enhancements (`HeroTokenCubes`, `LeverChart3D`, `SavingsMeter3D`) wrapped in `next/dynamic` (`ssr: false`), placed below primary content, capped at `dpr={[1, 1.5]}`, `frameloop="demand"`, paused off-screen via `IntersectionObserver`, and replaced by static fallbacks when `prefers-reduced-motion: reduce` or WebGL is unavailable.
