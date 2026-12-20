@@ -165,15 +165,14 @@ export const MODELS: ModelSpec[] = [
     },
     batch: {
       discountRate: 0.5,
-      // TODO: Verify whether OpenAI Batch API stacks with GPT-6 prompt caching reads. Set conservatively to false.
       stacksWithCaching: false,
-      description: "50% off standard input/output for 24h async Batch API.",
+      description:
+        "50% off standard input/output for 24h async Batch API. Stateless batch jobs do not stack with prompt caching.",
     },
     contextWindow: 1_050_000,
     longContextNote: "Above 272K input: $16.00 in / $60.00 out / $0.80 cached.",
     sourceUrl: "https://developers.openai.com/api/docs/pricing",
     dateChecked: DATE_CHECKED,
-    notes: "TODO: Confirm batch + prompt caching stacking on GPT-6 series.",
   },
   {
     id: "gpt-6.2-sol",
@@ -193,15 +192,14 @@ export const MODELS: ModelSpec[] = [
     },
     batch: {
       discountRate: 0.5,
-      // TODO: Verify whether OpenAI Batch API stacks with GPT-6 prompt caching reads. Set conservatively to false.
       stacksWithCaching: false,
-      description: "50% off standard input/output for 24h async Batch API.",
+      description:
+        "50% off standard input/output for 24h async Batch API. Stateless batch jobs do not stack with prompt caching.",
     },
     contextWindow: 1_050_000,
     longContextNote: "Above 272K input: $4.00 in / $15.00 out / $0.20 cached.",
     sourceUrl: "https://developers.openai.com/api/docs/pricing",
     dateChecked: DATE_CHECKED,
-    notes: "TODO: Confirm batch + prompt caching stacking on GPT-6 series.",
   },
   {
     id: "gpt-6-luna",
@@ -221,15 +219,14 @@ export const MODELS: ModelSpec[] = [
     },
     batch: {
       discountRate: 0.5,
-      // TODO: Verify whether OpenAI Batch API stacks with GPT-6 prompt caching reads. Set conservatively to false.
       stacksWithCaching: false,
-      description: "50% off standard input/output for 24h async Batch API.",
+      description:
+        "50% off standard input/output for 24h async Batch API. Stateless batch jobs do not stack with prompt caching.",
     },
     contextWindow: 1_050_000,
     longContextNote: "Above 272K input: $0.20 in / $0.75 out / $0.02 cached.",
     sourceUrl: "https://developers.openai.com/api/docs/pricing",
     dateChecked: DATE_CHECKED,
-    notes: "TODO: Confirm batch + prompt caching stacking on GPT-6 series.",
   },
 
   // ─── Anthropic ─────────────────────────────────────────────────────────────
@@ -354,15 +351,16 @@ export const MODELS: ModelSpec[] = [
     },
     batch: {
       discountRate: 0.5,
-      // TODO: Verify whether Gemini 4 Batch API stacks with implicit caching. Set conservatively to false.
+      // TODO: Batch API jobs are temporarily excluded from the Gemini 4 caching update and Google docs do not publish a guaranteed batch cache-hit rate.
       stacksWithCaching: false,
-      description: "50% off standard token rates via Batch API.",
+      description:
+        "50% off standard token rates via Batch API. Temporarily exempt from the 2027-01-12 1.25x cache-write fee; stacking kept false conservatively.",
     },
     contextWindow: 1_048_576,
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
     dateChecked: DATE_CHECKED,
     notes:
-      "TODO: Update writePer1M to $5.00 (1.25x) when Google's 2027-01-12 caching change takes effect. Confirm batch+caching stacking.",
+      "TODO: Update interactive writePer1M to $5.00 (1.25x) effective 2027-01-12 (batch jobs temporarily exempt). Revisit stacking when Google publishes batch caching support details.",
   },
   {
     id: "gemini-4-hydrogen",
@@ -382,15 +380,16 @@ export const MODELS: ModelSpec[] = [
     },
     batch: {
       discountRate: 0.5,
-      // TODO: Verify whether Gemini 4 Batch API stacks with implicit caching. Set conservatively to false.
+      // TODO: Batch API jobs are temporarily excluded from the Gemini 4 caching update and Google docs do not publish a guaranteed batch cache-hit rate.
       stacksWithCaching: false,
-      description: "50% off standard token rates via Batch API.",
+      description:
+        "50% off standard token rates via Batch API. Temporarily exempt from the 2027-01-12 1.25x cache-write fee; stacking kept false conservatively.",
     },
     contextWindow: 1_048_576,
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
     dateChecked: DATE_CHECKED,
     notes:
-      "TODO: Update writePer1M to $1.875 (1.25x) when Google's 2027-01-12 caching change takes effect. Confirm batch+caching stacking.",
+      "TODO: Update interactive writePer1M to $1.875 (1.25x) effective 2027-01-12 (batch jobs temporarily exempt). Revisit stacking when Google publishes batch caching support details.",
   },
   {
     id: "gemini-3.5-flash-lite",
@@ -410,14 +409,14 @@ export const MODELS: ModelSpec[] = [
     },
     batch: {
       discountRate: 0.5,
-      // TODO: Verify whether Gemini 3.5 Flash-Lite Batch API stacks with context caching. Set conservatively to false.
+      // TODO: Google docs do not publish a guaranteed batch cache-hit rate or stacking rule for Gemini 3.5 Flash-Lite.
       stacksWithCaching: false,
-      description: "50% off standard token rates via Batch API.",
+      description: "50% off standard token rates via Batch API (stacking kept false conservatively).",
     },
     contextWindow: 1_048_576,
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
     dateChecked: DATE_CHECKED,
-    notes: "TODO: Confirm batch+caching stacking.",
+    notes: "TODO: Revisit if Google documents guaranteed Batch + context caching stacking for Gemini 3.5.",
   },
 
   // ─── Mistral ───────────────────────────────────────────────────────────────
@@ -439,14 +438,13 @@ export const MODELS: ModelSpec[] = [
     },
     batch: {
       discountRate: 0.5,
-      // TODO: Verify whether Mistral Batch API stacks with prompt caching. Set conservatively to false.
       stacksWithCaching: false,
-      description: "50% off standard rates via La Plateforme Batch API.",
+      description:
+        "50% off standard rates via La Plateforme Batch API. Batch and prompt caching do not stack.",
     },
     contextWindow: 1_000_000,
     sourceUrl: "https://mistral.ai/pricing",
     dateChecked: DATE_CHECKED,
-    notes: "TODO: Confirm batch+caching stacking on Mistral.",
   },
   {
     id: "mistral-5-flash",
@@ -466,14 +464,14 @@ export const MODELS: ModelSpec[] = [
     },
     batch: {
       discountRate: 0.5,
-      // TODO: Verify whether Mistral Batch API stacks with prompt caching. Set conservatively to false.
       stacksWithCaching: false,
-      description: "50% off standard rates via La Plateforme Batch API.",
+      description:
+        "50% off standard rates via La Plateforme Batch API. Batch and prompt caching do not stack.",
     },
     contextWindow: 1_000_000,
     sourceUrl: "https://mistral.ai/pricing",
     dateChecked: DATE_CHECKED,
-    notes: "Preview pricing. TODO: Confirm batch+caching stacking on Mistral.",
+    notes: "Preview pricing.",
   },
   {
     id: "mistral-5-nano",
@@ -493,14 +491,14 @@ export const MODELS: ModelSpec[] = [
     },
     batch: {
       discountRate: 0.5,
-      // TODO: Verify whether Mistral Batch API stacks with prompt caching. Set conservatively to false.
       stacksWithCaching: false,
-      description: "50% off standard rates via La Plateforme Batch API.",
+      description:
+        "50% off standard rates via La Plateforme Batch API. Batch and prompt caching do not stack.",
     },
     contextWindow: 1_000_000,
     sourceUrl: "https://mistral.ai/pricing",
     dateChecked: DATE_CHECKED,
-    notes: "Preview pricing. TODO: Confirm batch+caching stacking on Mistral.",
+    notes: "Preview pricing.",
   },
 
   // ─── DeepSeek ──────────────────────────────────────────────────────────────
@@ -559,12 +557,17 @@ export const MODELS: ModelSpec[] = [
     inputPer1M: 0.8,
     outputPer1M: 4.0,
     caching: "none",
-    batch: "none",
+    batch: {
+      discountRate: 0.5,
+      stacksWithCaching: false,
+      description:
+        "50% off via Groq Batch API (24h window, /v1/chat/completions). Prompt caching is not supported on this model.",
+    },
     contextWindow: 131_072,
     sourceUrl: "https://console.groq.com/docs/models",
     dateChecked: DATE_CHECKED,
     notes:
-      "TODO: Verify whether Qwen 3.8 27B supports Groq prompt caching or Batch API. Marked \"none\" conservatively.",
+      "Verified 2026-12-20: Groq prompt caching is restricted to GPT-OSS models (not Qwen 3.8 27B); Groq Batch API supports Qwen 3.8 27B at 50% off.",
   },
   {
     id: "openai/gpt-oss-120b",

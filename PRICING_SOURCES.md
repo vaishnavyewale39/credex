@@ -14,7 +14,7 @@ All prices below are per **1M tokens (USD)** at standard short-context list rate
 Notes:
 - Batch API: 50% off standard input/output for 24h async jobs.
 - Long-context threshold: requests above 272,000 input tokens bill at 2× input/cache and 1.5× output rates.
-- TODO: Verify whether OpenAI Batch API stacks with GPT-6 prompt caching reads (currently set conservatively to `stacksWithCaching: false`).
+- Verified 2026-12-20: Standard OpenAI Batch API jobs execute as independent stateless JSONL requests and do **not** stack with prompt caching (`stacksWithCaching: false`). Source: https://developers.openai.com/api/docs/pricing
 
 ## Anthropic
 
@@ -42,8 +42,8 @@ Notes:
 
 Notes:
 - Batch API: 50% off standard token rates.
-- TODO: Google announced a 1.25× cache-write surcharge for Gemini 4 models effective **2027-01-12** ($5.00/1M for Carbon, $1.875/1M for Hydrogen). Revisit pricing after that date.
-- TODO: Verify whether Gemini Batch API stacks with context caching (currently set conservatively to `stacksWithCaching: false`).
+- Verified 2026-12-20: Google announced a **1.25× cache-write surcharge** for interactive/standard Gemini 4 models effective **2027-01-12** ($5.00/1M for Carbon, $1.875/1M for Hydrogen) in exchange for a guaranteed 5-minute TTL on the 95% read discount. Batch API jobs are **temporarily exempt** and continue free implicit caching for now. Gemini 3.5 Flash-Lite retains existing caching rules.
+- TODO: Revisit `writePer1M` after **2027-01-12** for interactive Gemini 4 traffic, and revisit `stacksWithCaching: false` once Google publishes guaranteed batch cache-hit / stacking rules.
 
 ## Mistral
 
@@ -57,7 +57,7 @@ Notes:
 Notes:
 - Batch API: 50% off standard rates via La Plateforme Batch API.
 - `mistral-5-flash` and `mistral-5-nano` reflect preview pricing. Regional endpoints add +10%.
-- TODO: Verify whether Mistral Batch API stacks with prompt caching (currently set conservatively to `stacksWithCaching: false`).
+- Verified 2026-12-20: Mistral docs do not support stacking Batch API (50% off) with Prompt Caching (90% off input on hits); batch and caching run on separate pipelines (`stacksWithCaching: false`). Source: https://mistral.ai/pricing
 
 ## DeepSeek
 
@@ -81,5 +81,5 @@ Notes:
 - Prompt caching: write none (automatic, 2-hr TTL) / read $0.0375 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-19
 
 Notes:
-- Batch API on GPT-OSS models: 50% off for 24h–7d windows. Groq explicitly documents that **Batch API does NOT stack with prompt caching** (`stacksWithCaching: false`).
-- TODO: Verify whether `qwen/qwen3.8-27b` supports Groq prompt caching or Batch API (currently set conservatively to `"none"` for both).
+- Batch API: 50% off for 24h windows (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`, and `qwen/qwen3.8-27b`). Groq explicitly documents that **Batch API does NOT stack with prompt caching** (`stacksWithCaching: false`).
+- Verified 2026-12-20: `qwen/qwen3.8-27b` does **not** support Groq prompt caching (`"none"`, restricted to GPT-OSS models) and **does** support Groq Batch API (`/v1/chat/completions`, 50% off). Source: https://console.groq.com/docs/models

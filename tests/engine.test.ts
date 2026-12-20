@@ -368,6 +368,17 @@ describe("Meterline cost engine", () => {
     expect(deepseek.batchNote).toMatch(/no native Batch API/i);
   });
 
+  it("verifies qwen/qwen3.8-27b supports Groq Batch API (50% off) with no prompt caching", () => {
+    const qwen = getModelById("qwen/qwen3.8-27b");
+    expect(qwen).toBeDefined();
+    expect(qwen?.caching).toBe("none");
+    expect(qwen?.batch).not.toBe("none");
+    if (qwen && qwen.batch !== "none") {
+      expect(qwen.batch.discountRate).toBe(0.5);
+      expect(qwen.batch.stacksWithCaching).toBe(false);
+    }
+  });
+
   it("throws a clear error on an unknown model id", () => {
     expect(() => optimizeLine(makeLine({ modelId: "does-not-exist-99" }))).toThrow(
       /Unknown model id/i,
