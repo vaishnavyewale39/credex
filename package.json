@@ -13,9 +13,12 @@
     "intake:smoke": "node scripts/intake-smoke.mjs"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "next": "^15.5.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "three": "^0.187.0",
     "zod": "^3.25.0"
   },
   "devDependencies": {
@@ -23,6 +26,7 @@
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.187.0",
     "eslint": "^9.26.0",
     "eslint-config-next": "^15.5.0",
     "postcss": "^8.5.0",

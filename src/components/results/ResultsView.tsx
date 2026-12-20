@@ -11,6 +11,7 @@ import { HowCalculatedPanel } from "@/components/results/HowCalculatedPanel";
 import { LeverChart2D } from "@/components/results/LeverChart2D";
 import { LineBreakdownCard } from "@/components/results/LineBreakdownCard";
 import { TopOptionsComparison } from "@/components/results/TopOptionsComparison";
+import { ResultsThreeShowcase } from "@/components/three/DynamicThree";
 
 export function ResultsView() {
   const [hydrated, setHydrated] = useState(false);
@@ -112,6 +113,8 @@ export function ResultsView() {
       </section>
 
       <HowCalculatedPanel />
+
+      <ResultsThreeShowcase output={output} />
     </div>
   );
 }
