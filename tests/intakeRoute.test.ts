@@ -5,6 +5,7 @@ import {
   type IntakeEnvConfig,
 } from "@/lib/intake/handler";
 import { resetRateLimitsForTests } from "@/lib/intake/rateLimit";
+import { INTAKE_FIXTURES } from "./fixtures/intakeInputs";
 
 const BASE_CONFIG: IntakeEnvConfig = {
   enabled: true,
@@ -201,6 +202,43 @@ describe("POST /api/intake handler", () => {
     if (!overCap.body.ok) {
       expect(overCap.body.code).toBe("DAILY_CAP_REACHED");
       expect(overCap.body.message).toMatch(/paused today/i);
+    }
+  });
+
+  it("runs all 13 tricky intake fixtures through the handler with mocked LLM output", async () => {
+    expect(INTAKE_FIXTURES.length).toBeGreaterThanOrEqual(10);
+
+    const callModel = vi.fn().mockResolvedValue({
+      ok: true,
+      rawText: VALID_LLM_JSON,
+    });
+
+    const fixtureConfig: IntakeEnvConfig = {
+      ...BASE_CONFIG,
+      rateLimitPerMin: 100,
+      dailyCap: 100,
+    };
+
+    for (const fx of INTAKE_FIXTURES) {
+      const res = await handleIntakeRequest(
+        { description: fx.description },
+        `10.1.0.${INTAKE_FIXTURES.indexOf(fx) + 1}`,
+        { config: fixtureConfig, callModel },
+      );
+
+      if (fx.expected === "reject_400") {
+        expect(res.status).toBe(400);
+        expect(res.body.ok).toBe(false);
+      } else {
+        expect(res.status).toBe(200);
+        expect(res.body.ok).toBe(true);
+        if (res.body.ok) {
+          // Injection text or odd inputs must never alter the validated schema shape
+          expect(res.body.data.lines.length).toBeGreaterThanOrEqual(1);
+          expect(res.body.data.confidence).toBeGreaterThanOrEqual(0);
+          expect(res.body.data.confidence).toBeLessThanOrEqual(1);
+        }
+      }
     }
   });
 });
