@@ -1,7 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { optimizeWorkload, type OptimizationResult } from "@/lib/engine";
 import type { InferredFlags, IntakeApiResponse } from "@/lib/schemas/intake";
 import { workloadListSchema, type WorkloadLine } from "@/lib/schemas/workload";
 import {
@@ -10,7 +10,6 @@ import {
   saveWorkloadState,
   WORKLOAD_STORAGE_VERSION,
 } from "@/lib/storage/workloadStorage";
-import { CalculationPreview } from "@/components/CalculationPreview";
 import { WorkloadLineRow } from "@/components/WorkloadLineRow";
 
 const MAX_INTAKE_CHARS = 1_500;
@@ -39,6 +38,7 @@ function createEmptyLine(): WorkloadLine {
 }
 
 export function WorkloadOptimizer() {
+  const router = useRouter();
   const [hydrated, setHydrated] = useState(false);
   const [description, setDescription] = useState("");
   const [lines, setLines] = useState<WorkloadLine[]>([]);
@@ -49,13 +49,13 @@ export function WorkloadOptimizer() {
     confidence: number;
     notes?: string;
   } | null>(null);
+  const [confirmedAt, setConfirmedAt] = useState<string | null>(null);
   const [intakeLoading, setIntakeLoading] = useState(false);
   const [intakeError, setIntakeError] = useState<string | null>(null);
   const [validationErrors, setValidationErrors] = useState<
     Record<string, Record<string, string>>
   >({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [result, setResult] = useState<OptimizationResult | null>(null);
 
   // Hydrate safely from localStorage on client mount
   useEffect(() => {
@@ -65,6 +65,7 @@ export function WorkloadOptimizer() {
       setLines(stored.lines);
       setInferredByLineId(stored.inferredByLineId);
       setIntakeMeta(stored.intakeMeta);
+      setConfirmedAt(stored.confirmedAt ?? null);
     }
     setHydrated(true);
   }, []);
@@ -78,14 +79,14 @@ export function WorkloadOptimizer() {
       lines,
       inferredByLineId,
       intakeMeta,
+      confirmedAt,
     });
-  }, [hydrated, description, lines, inferredByLineId, intakeMeta]);
+  }, [hydrated, description, lines, inferredByLineId, intakeMeta, confirmedAt]);
 
   async function handleIntakeSubmit(e: React.FormEvent) {
     e.preventDefault();
     setIntakeError(null);
     setFormError(null);
-    setResult(null);
 
     const trimmed = description.trim();
     if (!trimmed) {
@@ -162,7 +163,6 @@ export function WorkloadOptimizer() {
     clearedField: keyof InferredFlags | "label",
   ) {
     setLines((prev) => prev.map((l) => (l.id === updated.id ? updated : l)));
-    setResult(null); // Require explicit re-confirm after edits
     if (clearedField !== "label") {
       setInferredByLineId((prev) => {
         const current = prev[updated.id];
@@ -181,7 +181,6 @@ export function WorkloadOptimizer() {
 
   function handleAddLine() {
     setLines((prev) => [...prev, createEmptyLine()]);
-    setResult(null);
   }
 
   function handleRemoveLine(id: string) {
@@ -196,7 +195,6 @@ export function WorkloadOptimizer() {
       delete next[id];
       return next;
     });
-    setResult(null);
   }
 
   function handleReset() {
@@ -205,10 +203,10 @@ export function WorkloadOptimizer() {
     setLines([]);
     setInferredByLineId({});
     setIntakeMeta(null);
+    setConfirmedAt(null);
     setIntakeError(null);
     setFormError(null);
     setValidationErrors({});
-    setResult(null);
   }
 
   function handleCalculate() {
@@ -229,12 +227,20 @@ export function WorkloadOptimizer() {
       }
       setValidationErrors(fieldErrors);
       setFormError("Please fix the highlighted workload fields before calculating.");
-      setResult(null);
       return;
     }
 
-    const computed = optimizeWorkload(parsed.data);
-    setResult(computed);
+    const nowIso = new Date().toISOString();
+    setConfirmedAt(nowIso);
+    saveWorkloadState({
+      version: WORKLOAD_STORAGE_VERSION,
+      description,
+      lines: parsed.data,
+      inferredByLineId,
+      intakeMeta,
+      confirmedAt: nowIso,
+    });
+    router.push("/results");
   }
 
   return (
@@ -383,8 +389,6 @@ export function WorkloadOptimizer() {
         </section>
       )}
 
-      {/* Temporary Day 2 calculation preview */}
-      {result && <CalculationPreview result={result} />}
     </div>
   );
 }
