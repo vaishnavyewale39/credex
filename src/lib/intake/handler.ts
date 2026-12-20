@@ -3,6 +3,7 @@ import {
   callGeminiForIntake,
   type GeminiCallResult,
 } from "@/lib/intake/geminiClient";
+import { normalizeIntakeOutput } from "@/lib/intake/normalize";
 import { checkRateLimit } from "@/lib/intake/rateLimit";
 import {
   intakeRequestSchema,
@@ -154,7 +155,21 @@ export async function handleIntakeRequest(
     };
   }
 
-  const validated = validateIntakePayload(decoded);
+  const normalized = normalizeIntakeOutput(decoded);
+  if (!normalized.ok) {
+    return {
+      status: 502,
+      body: {
+        ok: false,
+        code: "SCHEMA_INVALID",
+        message:
+          "AI intake returned invalid token counts. Please fill in the manual form.",
+        issues: normalized.issues,
+      },
+    };
+  }
+
+  const validated = validateIntakePayload(normalized.data);
   if (!validated.ok) {
     return {
       status: 502,
